@@ -1,0 +1,15 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    app_env: str = "development"
+    frontend_origin: str = "http://localhost:3000"
+    database_url: str = "sqlite:///./dev.db"
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    secret_key: str = "change-this-development-secret"
+    access_token_expire_minutes: int = 30
+
+
+settings = Settings()

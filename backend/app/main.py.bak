@@ -1,0 +1,48 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.routes.health import router as health_router
+from app.core.config import settings
+from app.database import engine, Base
+from app import models
+
+from app.api.routes.auth import router as auth_router
+
+from app.api.routes.property import router as property_router
+from app.models.property import Property
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Create database tables during initial MVP setup
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(
+    title="Real Estate Investment Advisor API",
+    description="API for property management and investment analysis.",
+    version="0.2.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.frontend_origin],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(health_router, prefix="/api")
+app.include_router(auth_router, prefix="/api")
+app.include_router(property_router, prefix="/api")
+
+
+@app.get("/", tags=["root"])
+def root():
+    return {
+        "message": "Real Estate Investment Advisor API"
+    }
